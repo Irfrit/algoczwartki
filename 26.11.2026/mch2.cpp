@@ -34,8 +34,17 @@ struct SegmentTree {
   vector<Node> tree;
 
   void pull(int v) {
+    // for (int s = 1; s <= n; s++) {
+    //   tree[v][s] = tree[v * 2 + 1][tree[v * 2][s]];
+    // }
+    //
+    const auto &L = tree[v * 2];
+    const auto &R = tree[v * 2 + 1];
+
+    auto &V = tree[v];
+
     for (int s = 1; s <= n; s++) {
-      tree[v][s] = tree[v * 2 + 1][tree[v * 2][s]];
+      V[s] = R[L[s]];
     }
   }
 
@@ -82,22 +91,16 @@ struct SegmentTree {
     tree[x] = trans[program[a]];
     tree[y] = trans[program[b]];
     // do momemntu wspolnego rodzica
-    while (x / 2 != y / 2) {
+    while (x > 1 || y > 1) {
       x /= 2;
       y /= 2;
 
-      pull(x);
-      pull(y);
-    }
-
-    // oblicz rodzica
-    int v = x / 2;
-    pull(v);
-
-    // oblicz raz sciezkie do rodzica
-    while (v > 1) {
-      v /= 2;
-      pull(v);
+      if (x == y) {
+        pull(x);
+      } else {
+        pull(x);
+        pull(y);
+      }
     }
   }
 
